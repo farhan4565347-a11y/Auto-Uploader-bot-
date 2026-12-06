@@ -1,0 +1,33 @@
+# Render Blueprint: New -> Blueprint -> select this repo.
+# Every variable below is filled automatically. Render will ask you ONLY for the two secrets
+# (BOT_TOKEN and OWNER_ID) once, on one screen, while creating the service.
+services:
+  - type: web
+    name: telegram-video-manager
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: BOT_TOKEN
+        sync: false            # secret: Render asks for it at deploy time
+      - key: OWNER_ID
+        sync: false            # secret: Render asks for it at deploy time
+      - key: TIMEZONE
+        value: Asia/Kolkata
+      - key: BACKUP_HOURS
+        value: "6"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DB_PATH
+        value: data/bot.db
+    # --- Paid plans only: keeps the database across restarts. Uncomment these lines
+    # --- AND change DB_PATH above to /var/data/bot.db, and plan to "starter".
+    # disk:
+    #   name: bot-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
